@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Phone Shop</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #111827;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 18px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 500;
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: auto;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    .cart-button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .cart-button:hover {
+      background: #1d4ed8;
+    }
+
+    /* =========================
+       SEARCH
+    ========================= */
+
+    .search-section {
+      max-width: 1200px;
+      margin: 25px auto 15px;
+      padding: 0 20px;
+    }
+
+    #search {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+      background: white;
+    }
+
+    #search:focus {
+      border-color: #2563eb;
+    }
+
+    /* =========================
+       CATEGORIES
+    ========================= */
+
+    .categories {
+      max-width: 1200px;
+      margin: 15px auto;
+      padding: 0 20px;
+
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .category-button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 20px;
+      background: #e5e7eb;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .category-button:hover,
+    .category-button.active {
+      background: #2563eb;
+      color: white;
+    }
+
+    /* =========================
+       SHOP INFO
+    ========================= */
+
+    .shop-info {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    .shop-info-box {
+      background: white;
+      padding: 18px 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .shop-info-box h2 {
+      margin: 0 0 5px;
+      font-size: 20px;
+    }
+
+    .shop-info-box p {
+      margin: 0;
+      color: #6b7280;
+    }
+
+    /* =========================
+       PRODUCTS
+    ========================= */
+
+    .products {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+
+      gap: 20px;
+    }
+
+    .product {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+
+      box-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.08);
+
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .product:hover {
+      transform: translateY(-3px);
+
+      box-shadow:
+        0 7px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .product img {
+      width: 100%;
+      height: 210px;
+
+      object-fit: contain;
+
+      background: #f3f4f6;
+      border-radius: 9px;
+    }
+
+    .product h3 {
+      margin: 12px 0 6px;
+      font-size: 18px;
+    }
+
+    .category-label {
+      display: inline-block;
+
+      background: #eff6ff;
+      color: #2563eb;
+
+      padding: 4px 8px;
+      border-radius: 5px;
+
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .price {
+      font-weight: bold;
+      font-size: 19px;
+      margin: 10px 0;
+    }
+
+    .stock {
+      color: #16a34a;
+      font-size: 14px;
+      margin: 5px 0;
+    }
+
+    .out-of-stock {
+      color: #dc2626;
+    }
+
+    .product button {
+      width: 100%;
+
+      padding: 11px;
+
+      border: none;
+      border-radius: 7px;
+
+      background: #2563eb;
+      color: white;
+
+      cursor: pointer;
+      margin-top: 10px;
+
+      font-weight: bold;
+    }
+
+    .product button:hover {
+      background: #1d4ed8;
+    }
+
+    .product button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    /* =========================
+       LOADING
+    ========================= */
+
+    .loading {
+      grid-column: 1 / -1;
+
+      text-align: center;
+      padding: 50px;
+
+      color: #6b7280;
+      font-size: 18px;
+    }
+
+    .no-products {
+      grid-column: 1 / -1;
+
+      text-align: center;
+      padding: 50px;
+
+      color: #6b7280;
+    }
+
+    /* =========================
+       CART
+    ========================= */
+
+    #cartPanel {
+      position: fixed;
+
+      right: 0;
+      top: 0;
+
+      width: 420px;
+      max-width: 100%;
+
+      height: 100vh;
+
+      background: white;
+
+      box-shadow:
+        -5px 0 20px rgba(0, 0, 0, 0.2);
+
+      padding: 25px;
+
+      overflow-y: auto;
+
+      display: none;
+
+      z-index: 1000;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 15px;
+    }
+
+    .cart-header h2 {
+      margin: 0;
+    }
+
+    .close-button {
+      border: none;
+
+      background: #dc2626;
+      color: white;
+
+      padding: 7px 12px;
+
+      border-radius: 5px;
+
+      cursor: pointer;
+    }
+
+    .cart-item {
+      border-bottom: 1px solid #ddd;
+      padding: 16px 0;
+    }
+
+    .cart-item-name {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .cart-item-price {
+      margin: 6px 0;
+      color: #374151;
+    }
+
+    .cart-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cart-controls button {
+      border: none;
+
+      background: #e5e7eb;
+
+      padding: 6px 11px;
+
+      cursor: pointer;
+
+      border-radius: 4px;
+    }
+
+    .cart-controls button:hover {
+      background: #d1d5db;
+    }
+
+    .remove-button {
+      background: #dc2626 !important;
+      color: white;
+    }
+
+    .cart-total {
+      margin-top: 20px;
+
+      padding-top: 15px;
+
+      border-top: 2px solid #111827;
+
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .checkout-button {
+      width: 100%;
+
+      margin-top: 15px;
+
+      padding: 13px;
+
+      border: none;
+      border-radius: 7px;
+
+      background: #16a34a;
+      color: white;
+
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .checkout-button:hover {
+      background: #15803d;
+    }
+
+    /* =========================
+       CHECKOUT
+    ========================= */
+
+    #checkout {
+      display: none;
+
+      position: fixed;
+
+      left: 0;
+      top: 0;
+
+      width: 100%;
+      height: 100%;
+
+      background: rgba(0, 0, 0, 0.6);
+
+      z-index: 2000;
+
+      justify-content: center;
+      align-items: center;
+
+      padding: 15px;
+    }
+
+    .checkout-box {
+      background: white;
+
+      padding: 30px;
+
+      width: 95%;
+      max-width: 500px;
+
+      max-height: 90vh;
+
+      overflow-y: auto;
+
+      border-radius: 12px;
+    }
+
+    .checkout-box h2 {
+      margin-top: 0;
+    }
+
+    .checkout-box input,
+    .checkout-box textarea {
+      width: 100%;
+
+      padding: 12px;
+
+      margin-bottom: 15px;
+
+      border: 1px solid #ccc;
+
+      border-radius: 6px;
+
+      font-size: 15px;
+    }
+
+    .checkout-box input:focus,
+    .checkout-box textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .order-summary {
+      background: #f9fafb;
+
+      padding: 15px;
+
+      border-radius: 7px;
+
+      margin-bottom: 15px;
+    }
+
+    .order-summary h3 {
+      margin-top: 0;
+    }
+
+    .place-order {
+      width: 100%;
+
+      padding: 12px;
+
+      border: none;
+
+      border-radius: 6px;
+
+      background: #16a34a;
+
+      color: white;
+
+      font-weight: bold;
+
+      cursor: pointer;
+    }
+
+    .place-order:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .cancel-checkout {
+      width: 100%;
+
+      padding: 12px;
+
+      margin-top: 10px;
+
+      border: none;
+
+      border-radius: 6px;
+
+      background: #6b7280;
+
+      color: white;
+
+      cursor: pointer;
+    }
+
+    .message {
+      text-align: center;
+
+      margin-top: 15px;
+
+      font-weight: bold;
+    }
+
+    /* =========================
+       FOOTER
+    ========================= */
+
+    footer {
+      margin-top: 40px;
+
+      padding: 25px;
+
+      text-align: center;
+
+      background: #111827;
+
+      color: white;
+    }
+
+    /* =========================
+       MOBILE
+    ========================= */
+
+    @media (max-width: 600px) {
+
+      header {
+        padding: 15px;
+      }
+
+      .header-content {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      header h1 {
+        text-align: center;
+      }
+
+      .cart-button {
+        width: 100%;
+      }
+
+      .products {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .product {
+        padding: 10px;
+      }
+
+      .product img {
+        height: 150px;
+      }
+
+      .product h3 {
+        font-size: 15px;
+      }
+
+      .price {
+        font-size: 16px;
+      }
+
+      .shop-info-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      #cartPanel {
+        width: 100%;
+      }
+
+      .checkout-box {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 380px) {
+
+      .products {
+        grid-template-columns: 1fr;
+      }
+
+      .product img {
+        height: 220px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header>
+
+  <div class="header-content">
+
+    <h1>Roflex Consult</h1>
+
+    <button
+      class="cart-button"
+      onclick="openCart()"
+    >
+      🛒 Cart
+      (<span id="cartCount">0</span>)
+    </button>
+
+  </div>
+
+</header>
+
+
+<!-- =========================
+     SEARCH
+========================= -->
+
+<div class="search-section">
+
+  <input
+    type="text"
+    id="search"
+    placeholder="🔎 Search for a phone..."
+    oninput="displayProducts()"
+  >
+
+</div>
+
+
+<!-- =========================
+     CATEGORIES
+========================= -->
+
+<div
+  class="categories"
+  id="categories"
+></div>
+
+
+<!-- =========================
+     SHOP INFO
+========================= -->
+
+<div class="shop-info">
+
+  <div class="shop-info-box">
+
+    <div>
+
+      <h2>📱 Available Phones</h2>
+
+      <p>
+        Choose your phone and add it to your cart.
+      </p>
+
+    </div>
+
+    <strong id="productCount">
+      0 Products
+    </strong>
+
+  </div>
+
+</div>
+
+
+<!-- =========================
+     PRODUCTS
+========================= -->
+
+<div
+  class="products"
+  id="products"
+>
+
+  <div class="loading">
+    Loading products...
+  </div>
+
+</div>
+
+
+<!-- =========================
+     CART
+========================= -->
+
+<div id="cartPanel">
+
+  <div class="cart-header">
+
+    <h2>🛒 Your Cart</h2>
+
+    <button
+      class="close-button"
+      onclick="closeCart()"
+    >
+      X
+    </button>
+
+  </div>
+
+  <div id="cartItems"></div>
+
+  <div class="cart-total">
+
+    Total:
+    GH₵ <span id="cartTotal">0</span>
+
+  </div>
+
+  <button
+    class="checkout-button"
+    onclick="openCheckout()"
+  >
+    Proceed to Checkout
+  </button>
+
+</div>
+
+
+<!-- =========================
+     CHECKOUT
+========================= -->
+
+<div id="checkout">
+
+  <div class="checkout-box">
+
+    <h2>🛍️ Checkout</h2>
+
+    <p>
+      Please enter your delivery information.
+    </p>
+
+    <div
+      class="order-summary"
+      id="checkoutSummary"
+    ></div>
+
+    <input
+      type="text"
+      id="customerName"
+      placeholder="Full Name"
+      autocomplete="name"
+    >
+
+    <input
+      type="tel"
+      id="customerPhone"
+      placeholder="Phone Number"
+      autocomplete="tel"
+    >
+
+    <textarea
+      id="customerAddress"
+      placeholder="Delivery Address"
+      rows="4"
+    ></textarea>
+
+    <button
+      class="place-order"
+      id="placeOrderButton"
+      onclick="placeOrder()"
+    >
+      Place Order
+    </button>
+
+    <button
+      class="cancel-checkout"
+      onclick="closeCheckout()"
+    >
+      Cancel
+    </button>
+
+    <div
+      id="orderMessage"
+      class="message"
+    ></div>
+
+  </div>
+
+</div>
+
+
+<!-- =========================
+     FOOTER
+========================= -->
+
+<footer>
+
+  <p>
+    © 2026 Phone Shop. All rights reserved.
+  </p>
+
+</footer>
+
+
+<script>
+
+  /* =========================
+     VARIABLES
+  ========================= */
+
+  let products = [];
+
+  let cart = [];
+
+  let selectedCategory = "All";
+
+
+  /* =========================
+     LOAD SAVED CART
+  ========================= */
+
+  function loadSavedCart() {
+
+    try {
+
+      const savedCart =
+        localStorage.getItem("phoneShopCart");
+
+      if (savedCart) {
+
+        cart = JSON.parse(savedCart);
+
+      }
+
+    } catch (error) {
+
+      console.error(
+        "Unable to load saved cart:",
+        error
+      );
+
+      cart = [];
+
+    }
+
+  }
+
+
+  /* =========================
+     SAVE CART
+  ========================= */
+
+  function saveCart() {
+
+    localStorage.setItem(
+      "phoneShopCart",
+      JSON.stringify(cart)
+    );
+
+  }
+
+
+  /* =========================
+     LOAD PRODUCTS
+  ========================= */
+
+  async function loadProducts() {
+
+    const container =
+      document.getElementById("products");
+
+    container.innerHTML =
+      `<div class="loading">
+        Loading products...
+      </div>`;
+
+    try {
+
+      const response =
+        await fetch("/products");
+
+      if (!response.ok) {
+
+        throw new Error(
+          "Unable to load products"
+        );
+
+      }
+
+      products =
+        await response.json();
+
+      /*
+        Remove cart items for products
+        that no longer exist.
+      */
+
+      cart = cart.filter(item =>
+        products.some(
+          product =>
+            product._id === item.productId
+        )
+      );
+
+      saveCart();
+
+      createCategories();
+
+      displayProducts();
+
+      updateCart();
+
+    } catch (error) {
+
+      console.error(error);
+
+      container.innerHTML =
+        `<div class="no-products">
+          ❌ Unable to load products.
+          <br><br>
+          Please make sure the server is running.
+        </div>`;
+
+    }
+
+  }
+
+
+  /* =========================
+     CREATE CATEGORIES
+  ========================= */
+
+  function createCategories() {
+
+    const container =
+      document.getElementById(
+        "categories"
+      );
+
+    const categories = [
+      "All",
+      ...new Set(
+        products.map(
+          p => p.category || "Other"
+        )
+      )
+    ];
+
+    container.innerHTML = "";
+
+    categories.forEach(category => {
+
+      const button =
+        document.createElement("button");
+
+      button.className =
+        "category-button";
+
+      if (
+        category === selectedCategory
+      ) {
+
+        button.classList.add("active");
+
+      }
+
+      button.innerText =
+        category;
+
+      button.onclick = () => {
+
+        selectedCategory =
+          category;
+
+        createCategories();
+
+        displayProducts();
+
+      };
+
+      container.appendChild(button);
+
+    });
+
+  }
+
+
+  /* =========================
+     DISPLAY PRODUCTS
+  ========================= */
+
+  function displayProducts() {
+
+    const container =
+      document.getElementById(
+        "products"
+      );
+
+    const search =
+      document.getElementById(
+        "search"
+      ).value
+        .toLowerCase()
+        .trim();
+
+
+    const filtered =
+      products.filter(product => {
+
+        const productName =
+          String(
+            product.name || ""
+          ).toLowerCase();
+
+        const productCategory =
+          product.category ||
+          "Other";
+
+
+        const matchesSearch =
+          productName.includes(search);
+
+
+        const matchesCategory =
+          selectedCategory === "All" ||
+          productCategory ===
+            selectedCategory;
+
+
+        return (
+          matchesSearch &&
+          matchesCategory
+        );
+
+      });
+
+
+    container.innerHTML = "";
+
+
+    document.getElementById(
+      "productCount"
+    ).innerText =
+      `${filtered.length} ${
+        filtered.length === 1
+          ? "Product"
+          : "Products"
+      }`;
+
+
+    if (filtered.length === 0) {
+
+      container.innerHTML =
+        `<div class="no-products">
+
+          📭 No products found.
+
+          <br>
+
+          Try another search or category.
+
+        </div>`;
+
+      return;
+
+    }
+
+
+    filtered.forEach(product => {
+
+      const div =
+        document.createElement("div");
+
+      div.className =
+        "product";
+
+
+      const stock =
+        Number(
+          product.stock || 0
+        );
+
+
+      const image =
+        product.image ||
+        "https://via.placeholder.com/300?text=No+Image";
+
+
+      div.innerHTML = `
+
+        <img
+          src="${escapeHtml(image)}"
+          alt="${escapeHtml(product.name)}"
+          onerror="this.src='https://via.placeholder.com/300?text=No+Image'"
+        >
+
+        <span class="category-label">
+          ${escapeHtml(
+            product.category || "Other"
+          )}
+        </span>
+
+        <h3>
+          ${escapeHtml(product.name)}
+        </h3>
+
+        <p class="price">
+          GH₵
+          ${Number(
+            product.price || 0
+          ).toLocaleString()}
+        </p>
+
+        <p class="${
+          stock > 0
+            ? "stock"
+            : "stock out-of-stock"
+        }">
+
+          ${
+            stock > 0
+              ? `${stock} in stock`
+              : "Out of stock"
+          }
+
+        </p>
+
+        <button
+          onclick="addToCart('${product._id}')"
+          ${stock === 0 ? "disabled" : ""}
+        >
+
+          ${
+            stock > 0
+              ? "🛒 Add to Cart"
+              : "Out of Stock"
+          }
+
+        </button>
+
+      `;
+
+
+      container.appendChild(div);
+
+    });
+
+  }
+
+
+  /* =========================
+     ESCAPE HTML
+  ========================= */
+
+  function escapeHtml(value) {
+
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+
+  }
+
+
+  /* =========================
+     ADD TO CART
+  ========================= */
+
+  function addToCart(id) {
+
+    const product =
+      products.find(
+        p => p._id === id
+      );
+
+    if (!product) {
+
+      alert(
+        "Product not found."
+      );
+
+      return;
+
+    }
+
+
+    const stock =
+      Number(product.stock || 0);
+
+
+    if (stock <= 0) {
+
+      alert(
+        "This product is out of stock."
+      );
+
+      return;
+
+    }
+
+
+    const existing =
+      cart.find(
+        item =>
+          item.productId === id
+      );
+
+
+    if (existing) {
+
+      if (
+        existing.quantity <
+        stock
+      ) {
+
+        existing.quantity++;
+
+      } else {
+
+        alert(
+          `Only ${stock} available in stock.`
+        );
+
+        return;
+
+      }
+
+    } else {
+
+      cart.push({
+
+        productId:
+          product._id,
+
+        name:
+          product.name,
+
+        price:
+          Number(product.price || 0),
+
+        quantity: 1,
+
+        stock
+
+      });
+
+    }
+
+
+    saveCart();
+
+    updateCart();
+
+    openCart();
+
+  }
+
+
+  /* =========================
+     UPDATE CART
+  ========================= */
+
+  function updateCart() {
+
+    const container =
+      document.getElementById(
+        "cartItems"
+      );
+
+    container.innerHTML = "";
+
+
+    let total = 0;
+
+    let count = 0;
+
+
+    if (cart.length === 0) {
+
+      container.innerHTML =
+        `<p style="text-align:center;color:#6b7280;">
+          🛒 Your cart is empty.
+        </p>`;
+
+    }
+
+
+    cart.forEach(
+      (item, index) => {
+
+        const itemTotal =
+          item.price *
+          item.quantity;
+
+
+        total += itemTotal;
+
+        count += item.quantity;
+
+
+        const div =
+          document.createElement(
+            "div"
+          );
+
+        div.className =
+          "cart-item";
+
+
+        div.innerHTML = `
+
+          <div class="cart-item-name">
+            ${escapeHtml(item.name)}
+          </div>
+
+          <div class="cart-item-price">
+
+            GH₵
+            ${item.price.toLocaleString()}
+            ×
+            ${item.quantity}
+
+          </div>
+
+          <div class="cart-controls">
+
+            <button
+              onclick="changeQuantity(${index}, -1)"
+            >
+              −
+            </button>
+
+            <strong>
+              ${item.quantity}
+            </strong>
+
+            <button
+              onclick="changeQuantity(${index}, 1)"
+            >
+              +
+            </button>
+
+            <button
+              class="remove-button"
+              onclick="removeFromCart(${index})"
+            >
+              Remove
+            </button>
+
+          </div>
+
+        `;
+
+
+        container.appendChild(div);
+
+      }
+    );
+
+
+    document.getElementById(
+      "cartTotal"
+    ).innerText =
+      total.toLocaleString();
+
+
+    document.getElementById(
+      "cartCount"
+    ).innerText =
+      count;
+
+
+    saveCart();
+
+  }
+
+
+  /* =========================
+     CHANGE QUANTITY
+  ========================= */
+
+  function changeQuantity(
+    index,
+    amount
+  ) {
+
+    const item =
+      cart[index];
+
+
+    if (!item) {
+      return;
+    }
+
+
+    const product =
+      products.find(
+        p =>
+          p._id ===
+          item.productId
+      );
+
+
+    const availableStock =
+      product
+        ? Number(product.stock || 0)
+        : item.stock;
+
+
+    const newQuantity =
+      item.quantity + amount;
+
+
+    if (newQuantity < 1) {
+
+      cart.splice(
+        index,
+        1
+      );
+
+    } else if (
+      newQuantity <=
+      availableStock
+    ) {
+
+      item.quantity =
+        newQuantity;
+
+      item.stock =
+        availableStock;
+
+    } else {
+
+      alert(
+        `Only ${availableStock} available in stock.`
+      );
+
+      return;
+
+    }
+
+
+    saveCart();
+
+    updateCart();
+
+  }
+
+
+  /* =========================
+     REMOVE FROM CART
+  ========================= */
+
+  function removeFromCart(index) {
+
+    cart.splice(
+      index,
+      1
+    );
+
+    saveCart();
+
+    updateCart();
+
+  }
+
+
+  /* =========================
+     OPEN CART
+  ========================= */
+
+  function openCart() {
+
+    document.getElementById(
+      "cartPanel"
+    ).style.display =
+      "block";
+
+  }
+
+
+  /* =========================
+     CLOSE CART
+  ========================= */
+
+  function closeCart() {
+
+    document.getElementById(
+      "cartPanel"
+    ).style.display =
+      "none";
+
+  }
+
+
+  /* =========================
+     CHECKOUT SUMMARY
+  ========================= */
+
+  function updateCheckoutSummary() {
+
+    const summary =
+      document.getElementById(
+        "checkoutSummary"
+      );
+
+
+    let html =
+      "<h3>Order Summary</h3>";
+
+
+    cart.forEach(item => {
+
+      html += `
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          margin-bottom:8px;
+        ">
+
+          <span>
+            ${escapeHtml(item.name)}
+            × ${item.quantity}
+          </span>
+
+          <strong>
+            GH₵
+            ${(item.price * item.quantity)
+              .toLocaleString()}
+          </strong>
+
+        </div>
+      `;
+
+    });
+
+
+    const total =
+      cart.reduce(
+        (sum, item) =>
+          sum +
+          item.price *
+          item.quantity,
+        0
+      );
+
+
+    html += `
+
+      <hr>
+
+      <div style="
+        display:flex;
+        justify-content:space-between;
+      ">
+
+        <strong>Total</strong>
+
+        <strong>
+          GH₵
+          ${total.toLocaleString()}
+        </strong>
+
+      </div>
+
+    `;
+
+
+    summary.innerHTML =
+      html;
+
+  }
+
+
+  /* =========================
+     OPEN CHECKOUT
+  ========================= */
+
+  function openCheckout() {
+
+    if (
+      cart.length === 0
+    ) {
+
+      alert(
+        "Your cart is empty."
+      );
+
+      return;
+
+    }
+
+
+    updateCheckoutSummary();
+
+
+    document.getElementById(
+      "orderMessage"
+    ).innerText = "";
+
+
+    document.getElementById(
+      "checkout"
+    ).style.display =
+      "flex";
+
+  }
+
+
+  /* =========================
+     CLOSE CHECKOUT
+  ========================= */
+
+  function closeCheckout() {
+
+    document.getElementById(
+      "checkout"
+    ).style.display =
+      "none";
+
+  }
+
+
+  /* =========================
+     PLACE ORDER
+  ========================= */
+
+  async function placeOrder() {
+
+    const customerName =
+      document.getElementById(
+        "customerName"
+      ).value.trim();
+
+
+    const phone =
+      document.getElementById(
+        "customerPhone"
+      ).value.trim();
+
+
+    const address =
+      document.getElementById(
+        "customerAddress"
+      ).value.trim();
+
+
+    const message =
+      document.getElementById(
+        "orderMessage"
+      );
+
+
+    const button =
+      document.getElementById(
+        "placeOrderButton"
+      );
+
+
+    if (
+      !customerName ||
+      !phone ||
+      !address
+    ) {
+
+      message.innerText =
+        "Please complete all fields.";
+
+      message.style.color =
+        "red";
+
+      return;
+
+    }
+
+
+    if (
+      cart.length === 0
+    ) {
+
+      message.innerText =
+        "Your cart is empty.";
+
+      message.style.color =
+        "red";
+
+      return;
+
+    }
+
+
+    /*
+      Check current stock before
+      sending the order.
+    */
+
+    try {
+
+      const response =
+        await fetch(
+          "/products"
+        );
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          "Unable to verify product stock."
+        );
+
+      }
+
+
+      const currentProducts =
+        await response.json();
+
+
+      for (
+        const item of cart
+      ) {
+
+        const product =
+          currentProducts.find(
+            p =>
+              p._id ===
+              item.productId
+          );
+
+
+        if (!product) {
+
+          throw new Error(
+            `${item.name} is no longer available.`
+          );
+
+        }
+
+
+        const stock =
+          Number(
+            product.stock || 0
+          );
+
+
+        if (
+          item.quantity >
+          stock
+        ) {
+
+          throw new Error(
+            `Only ${stock} of ${item.name} available.`
+          );
+
+        }
+
+      }
+
+
+      const total =
+        cart.reduce(
+          (sum, item) =>
+            sum +
+            item.price *
+            item.quantity,
+          0
+        );
+
+
+      const orderData = {
+
+        customerName,
+
+        phone,
+
+        address,
+
+        items:
+          cart.map(
+            item => ({
+
+              productId:
+                item.productId,
+
+              name:
+                item.name,
+
+              price:
+                item.price,
+
+              quantity:
+                item.quantity
+
+            })
+          ),
+
+        total
+
+      };
+
+
+      button.disabled =
+        true;
+
+      button.innerText =
+        "Placing Order...";
+
+
+      const orderResponse =
+        await fetch(
+          "/orders",
+          {
+
+            method: "POST",
+
+            headers: {
+
+              "Content-Type":
+                "application/json"
+
+            },
+
+            body:
+              JSON.stringify(
+                orderData
+              )
+
+          }
+        );
+
+
+      const result =
+        await orderResponse.json();
+
+
+      if (
+        !orderResponse.ok
+      ) {
+
+        throw new Error(
+          result.error ||
+          "Unable to place order."
+        );
+
+      }
+
+
+      message.innerHTML = `
+
+        ✅ Order placed successfully!
+
+        <br><br>
+
+        Order ID:
+        <strong>
+          ${escapeHtml(result._id)}
+        </strong>
+
+      `;
+
+      message.style.color =
+        "green";
+
+
+      /*
+        Clear cart after
+        successful order.
+      */
+
+      cart = [];
+
+      saveCart();
+
+      updateCart();
+
+
+      document.getElementById(
+        "customerName"
+      ).value = "";
+
+
+      document.getElementById(
+        "customerPhone"
+      ).value = "";
+
+
+      document.getElementById(
+        "customerAddress"
+      ).value = "";
+
+
+      /*
+        Reload products so the
+        displayed stock is current.
+      */
+
+      await loadProducts();
+
+
+      setTimeout(() => {
+
+        closeCheckout();
+
+        closeCart();
+
+      }, 3000);
+
+
+    } catch (error) {
+
+      console.error(error);
+
+      message.innerText =
+        error.message;
+
+      message.style.color =
+        "red";
+
+    } finally {
+
+      button.disabled =
+        false;
+
+      button.innerText =
+        "Place Order";
+
+    }
+
+  }
+
+
+  /* =========================
+     START SHOP
+  ========================= */
+
+  loadSavedCart();
+
+  updateCart();
+
+  loadProducts();
+
+</script>
+
+</body>
+</html>
